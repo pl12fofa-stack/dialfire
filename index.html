@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel CRM - ImpulsaTuDigital</title>
+  <style>
+    body {
+      font-family: "Poppins", sans-serif;
+      background: linear-gradient(135deg, #007bff, #6610f2);
+      margin: 0;
+      color: #222;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+    }
+    .container {
+      background: #fff;
+      width: 90%;
+      max-width: 1100px;
+      margin-top: 40px;
+      border-radius: 20px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+      overflow: hidden;
+      animation: fadeIn 0.6s ease;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    header {
+      background: linear-gradient(90deg, #007bff, #6610f2);
+      color: #fff;
+      padding: 18px 30px;
+      text-align: center;
+      font-size: 1.4rem;
+      font-weight: 600;
+    }
+    .content {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 25px;
+      padding: 30px;
+    }
+    .panel {
+      background: #f9f9f9;
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+      transition: transform 0.2s;
+    }
+    .panel:hover { transform: translateY(-4px); }
+    h2 {
+      color: #007bff;
+      font-size: 1.1rem;
+      margin-bottom: 10px;
+      border-left: 4px solid #007bff;
+      padding-left: 10px;
+    }
+    p { margin: 6px 0; font-size: 0.95rem; }
+    .cliente strong { color: #6610f2; }
+    textarea {
+      width: 100%;
+      min-height: 100px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      padding: 10px;
+      resize: vertical;
+      font-family: inherit;
+      transition: box-shadow 0.3s;
+    }
+    textarea:focus { outline: none; box-shadow: 0 0 5px #007bff88; }
+    .tipificacion {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .tipificacion button {
+      flex: 1 1 45%;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      color: white;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .tipificacion button:hover { transform: scale(1.05); }
+    .selected { outline: 3px solid #00000022; transform: scale(1.08); }
+    .exito { background: #28a745; }
+    .rellamar { background: #007bff; }
+    .fallido { background: #ffc107; color: #000; }
+    .negativo { background: #dc3545; }
+    .info { background: #17a2b8; }
+    .bloqueo { background: #6c757d; }
+    #callbackSection { display: none; margin-top: 15px; }
+    input[type="datetime-local"] {
+      width: 100%;
+      padding: 8px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+    }
+    .guardar-btn {
+      display: block;
+      margin: 25px auto 10px;
+      background: linear-gradient(90deg,#007bff,#6610f2);
+      color: #fff;
+      padding: 12px 40px;
+      border-radius: 10px;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .guardar-btn:hover { transform: scale(1.05); box-shadow: 0 0 10px #007bff77; }
+    .footer {
+      text-align: center;
+      padding: 12px;
+      font-size: 0.8rem;
+      color: #777;
+      background: #f1f1f1;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>🎧 Panel CRM - ImpulsaTuDigital</header>
+    <div class="content">
+      <div class="panel">
+        <h2>🧍 Datos del cliente</h2>
+        <div class="cliente">
+          <p><strong>Nombre:</strong> <span id="nombre"></span></p>
+          <p><strong>Teléfono:</strong> <span id="telefono"></span></p>
+          <p><strong>Email:</strong> <span id="email"></span></p>
+          <p><strong>Ciudad:</strong> <span id="ciudad"></span></p>
+          <p><strong>País:</strong> <span id="pais"></span></p>
+        </div>
+        <h2>📝 Notas del agente</h2>
+        <textarea id="notas" placeholder="Escribe tus observaciones aquí..."></textarea>
+      </div>
+
+      <div class="panel">
+        <h2>🎯 Tipificación de llamada</h2>
+        <div class="tipificacion" id="botonesTipificacion">
+          <button class="exito" data-value="venta_realizada">✅ Venta realizada</button>
+          <button class="exito" data-value="cita_agendada">📅 Cita agendada</button>
+          <button class="rellamar" data-value="interesado_llamar_mas_tarde">🔁 Llamar más tarde</button>
+          <button class="fallido" data-value="no_contesta">📞 No contesta</button>
+          <button class="info" data-value="buzon_voz">📬 Buzón de voz</button>
+          <button class="negativo" data-value="no_interesado">❌ No interesado</button>
+          <button class="negativo" data-value="numero_erroneo">☎️ Número erróneo</button>
+          <button class="bloqueo" data-value="no_llamar">🚫 No llamar</button>
+        </div>
+        <div id="callbackSection">
+          <label for="callback_date">📅 Fecha/hora de rellamada:</label>
+          <input type="datetime-local" id="callback_date" />
+        </div>
+      </div>
+    </div>
+    <button class="guardar-btn" id="guardar">💾 Guardar resultado</button>
+    <div class="footer">© 2025 ImpulsaTuDigital - CRM Call Center</div>
+  </div>
+
+  <script>
+    // --- Variables globales
+    let seleccion = "";
+    const botones = document.querySelectorAll("#botonesTipificacion button");
+    const callbackSection = document.getElementById("callbackSection");
+    const callbackInput = document.getElementById("callback_date");
+    const notasInput = document.getElementById("notas");
+
+    // --- Simula integración con Dialfire Agent API
+    window.dialfire = window.dialfire || { data: {}, contact: {}, save: () => Promise.resolve() };
+
+    // --- Cargar datos del contacto desde Dialfire
+    if (window.dialfire.contact) {
+      document.getElementById("nombre").textContent = dialfire.contact.firstName || "—";
+      document.getElementById("telefono").textContent = dialfire.contact.phone || "—";
+      document.getElementById("email").textContent = dialfire.contact.email || "—";
+      document.getElementById("ciudad").textContent = dialfire.contact.city || "—";
+      document.getElementById("pais").textContent = dialfire.contact.country || "—";
+    }
+
+    // --- Tipificación de llamada
+    botones.forEach(btn => {
+      btn.addEventListener("click", () => {
+        botones.forEach(b => b.classList.remove("selected"));
+        btn.classList.add("selected");
+        seleccion = btn.dataset.value;
+
+        if (seleccion === "interesado_llamar_mas_tarde") {
+          callbackSection.style.display = "block";
+        } else {
+          callbackSection.style.display = "none";
+          callbackInput.value = "";
+        }
+      });
+    });
+
+    // --- Guardar resultado y enviar a Dialfire
+    document.getElementById("guardar").addEventListener("click", async () => {
+      if (!seleccion) return alert("⚠️ Selecciona una tipificación antes de guardar.");
+
+      // Mapear resultado a código de Dialfire
+      let result = "$none";
+      switch (seleccion) {
+        case "venta_realizada":
+        case "cita_agendada":
+          result = "success";
+          break;
+        case "interesado_llamar_mas_tarde":
+          result = "$callback";
+          break;
+        case "no_contesta":
+          result = "$unavailable";
+          break;
+        case "numero_erroneo":
+          result = "$wrong_number";
+          break;
+        case "no_interesado":
+          result = "$canceled";
+          break;
+        case "buzon_voz":
+          result = "$skipped";
+          break;
+        case "no_llamar":
+          result = "$do_not_call";
+          break;
+      }
+
+      // Actualizar datos de Dialfire
+      dialfire.data.result = result;
+      dialfire.data.call_result = seleccion;
+      dialfire.data.agent_notes = notasInput.value;
+
+      if (seleccion === "interesado_llamar_mas_tarde") {
+        if (!callbackInput.value) {
+          return alert("📅 Debes indicar una fecha/hora para la rellamada.");
+        }
+        dialfire.data.followUp = {
+          taskType: "call",
+          start: callbackInput.value,
+          comment: "Rellamada programada",
+        };
+      }
+
+      // Guardar en Dialfire
+      try {
+        await dialfire.save();
+        alert("✅ Resultado guardado correctamente en Dialfire.");
+      } catch (err) {
+        alert("⚠️ Error al guardar en Dialfire.");
+        console.error(err);
+      }
+    });
+  </script>
+</body>
+</html>
